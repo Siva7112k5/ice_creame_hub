@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Our Story - IceHub{% endblock %}
+
+{% block content %}
+<section class="about-section" style="padding: 140px 0 80px; background: linear-gradient(135deg, #ffd1e8 0%, #ffe6b0 100%);">
+    <div class="container">
+        <div class="about-content" style="max-width: 900px; margin: 0 auto; text-align: center; animation: fadeInUp 1s ease;">
+            <h1 style="font-size: 4rem; color: var(--ice-pink); margin-bottom: 0.5rem;">Our Sweet Story 🍨</h1>
+            <p class="subtitle" style="font-size: 1.3rem; color: var(--text-light); margin-bottom: 3rem;">Crafting Happiness Since 2018</p>
+            
+            <div class="about-text" style="text-align: left; background: white; padding: 3rem; border-radius: 30px; box-shadow: 0 20px 40px rgba(255,105,180,0.2); margin-bottom: 3rem;">
+                <p style="margin-bottom: 1.5rem; color: var(--text-light); line-height: 1.8; font-size: 1.1rem;">Welcome to IceHub, where every scoop tells a story of passion, quality, and pure joy. What started as a small ice cream cart in the streets of Mumbai has now blossomed into one of the most beloved ice cream destinations in the country.</p>
+                
+                <div class="quote-box" style="background: linear-gradient(135deg, #ffe6f0, #fff2e6); padding: 2rem; border-radius: 20px; margin: 2rem 0; border-left: 5px solid var(--ice-pink); font-style: italic; font-size: 1.3rem; color: var(--text-dark); text-align: center;">
+                    <i class="fas fa-quote-left" style="color: var(--ice-pink); opacity: 0.5; margin-right: 0.5rem;"></i>
+                    We don't just make ice cream, we create moments of happiness.
+                    <i class="fas fa-quote-right" style="color: var(--ice-pink); opacity: 0.5; margin-left: 0.5rem;"></i>
+                </div>
+                
+                <p style="margin-bottom: 1.5rem; color: var(--text-light); line-height: 1.8; font-size: 1.1rem;">Our journey began with a simple belief: ice cream should be made with real ingredients, love, and attention to detail. We source the finest dairy from local farms, use natural flavors, and never compromise on quality. From our classic vanilla bean to our innovative seasonal specials, every flavor is crafted to perfection.</p>
+                
+                <p style="margin-bottom: 1.5rem; color: var(--text-light); line-height: 1.8; font-size: 1.1rem;">Today, we're proud to offer over 50 flavors, including vegan, sugar-free, and premium options. Our team of passionate ice cream makers works tirelessly to bring you new and exciting flavors while maintaining the highest standards of quality.</p>
+            </div>
+            
+            <div class="stats-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin: 3rem 0;">
+                <div class="stat-item" style="text-align: center; padding: 2rem; background: white; border-radius: 20px; box-shadow: var(--shadow);">
+                    <span class="stat-number" style="display: block; font-size: 2.5rem; font-weight: 700; color: var(--ice-pink);">7+</span>
+                    <span class="stat-label" style="color: var(--text-light);">Years of Sweetness</span>
+                </div>
+                <div class="stat-item" style="text-align: center; padding: 2rem; background: white; border-radius: 20px; box-shadow: var(--shadow);">
+                    <span class="stat-number" style="display: block; font-size: 2.5rem; font-weight: 700; color: var(--ice-pink);">50+</span>
+                    <span class="stat-label" style="color: var(--text-light);">Flavors</span>
+                </div>
+                <div class="stat-item" style="text-align: center; padding: 2rem; background: white; border-radius: 20px; box-shadow: var(--shadow);">
+                    <span class="stat-number" style="display: block; font-size: 2.5rem; font-weight: 700; color: var(--ice-pink);">100K+</span>
+                    <span class="stat-label" style="color: var(--text-light);">Happy Customers</span>
+                </div>
+                <div class="stat-item" style="text-align: center; padding: 2rem; background: white; border-radius: 20px; box-shadow: var(--shadow);">
+                    <span class="stat-number" style="display: block; font-size: 2.5rem; font-weight: 700; color: var(--ice-pink);">5⭐</span>
+                    <span class="stat-label" style="color: var(--text-light);">Rating</span>
+                </div>
+            </div>
+            
+            <div class="quote-box-footer" style="display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding: 2rem; background: linear-gradient(135deg, var(--ice-pink), var(--ice-purple)); border-radius: 60px; margin-top: 3rem; color: white; animation: pulse 2s infinite;">
+                <i class="fas fa-ice-cream" style="font-size: 2.5rem;"></i>
+                <p style="font-size: 1.3rem; font-weight: 600; margin: 0;">Making the world sweeter, one scoop at a time</p>
+                <i class="fas fa-ice-cream" style="font-size: 2.5rem;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+    }
+    
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .about-content h1 {
+            font-size: 3rem;
+        }
+        
+        .quote-box-footer {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}

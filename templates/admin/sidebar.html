@@ -1,0 +1,225 @@
+<aside class="admin-sidebar">
+    <div class="admin-sidebar-header">
+        <h2>🍦 IceHub</h2>
+        <p>Admin Panel</p>
+    </div>
+    
+    <nav class="admin-sidebar-menu">
+        <ul>
+            <li class="menu-section">
+                <span class="menu-section-title">MAIN</span>
+            </li>
+            <li>
+                <a href="{{ url_for('admin_dashboard') }}" {% if request.endpoint == 'admin_dashboard' %}class="active"{% endif %}>
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            
+            <li class="menu-section">
+                <span class="menu-section-title">USER MANAGEMENT</span>
+            </li>
+            <li>
+                <a href="{{ url_for('admin_users') }}" {% if request.endpoint == 'admin_users' %}class="active"{% endif %}>
+                    <i class="fas fa-users"></i>
+                    <span>Users</span>
+                    {% if unread_bookings_count is defined and unread_bookings_count > 0 %}
+                    <span class="menu-badge">{{ unread_bookings_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            
+            <li class="menu-section">
+                <span class="menu-section-title">PRODUCT MANAGEMENT</span>
+            </li>
+            <li>
+                <a href="{{ url_for('admin_products') }}" {% if request.endpoint == 'admin_products' %}class="active"{% endif %}>
+                    <i class="fas fa-ice-cream"></i>
+                    <span>Ice Creams</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin_orders') }}" {% if request.endpoint == 'admin_orders' %}class="active"{% endif %}>
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Orders</span>
+                </a>
+            </li>
+            
+            <li class="menu-section">
+                <span class="menu-section-title">ANALYTICS</span>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Sales Reports</span>
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Popular Flavors</span>
+                </a>
+            </li>
+            
+            <li class="menu-section">
+                <span class="menu-section-title">SETTINGS</span>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-cog"></i>
+                    <span>Store Settings</span>
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-truck"></i>
+                    <span>Delivery Areas</span>
+                </a>
+            </li>
+            
+            <li class="menu-divider"></li>
+            
+            <li>
+                <a href="{{ url_for('index') }}">
+                    <i class="fas fa-home"></i>
+                    <span>Back to Site</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('logout') }}">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</aside>
+
+<style>
+    .admin-sidebar {
+        width: 280px;
+        background: linear-gradient(180deg, #2C3E50 0%, #1a1f27 100%);
+        color: white;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        overflow-y: auto;
+        transition: all 0.3s ease;
+        z-index: 1000;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .admin-sidebar-header {
+        padding: 2rem 1.5rem;
+        background: linear-gradient(135deg, #FF69B4, #9B59B6);
+        text-align: center;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .admin-sidebar-header h2 {
+        margin: 0;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: white;
+        letter-spacing: -0.5px;
+    }
+    
+    .admin-sidebar-header p {
+        margin: 0.3rem 0 0;
+        font-size: 0.8rem;
+        opacity: 0.8;
+        color: rgba(255,255,255,0.9);
+    }
+    
+    .admin-sidebar-menu {
+        padding: 1rem 0;
+    }
+    
+    .admin-sidebar-menu ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .menu-section {
+        padding: 1rem 1.5rem 0.3rem;
+    }
+    
+    .menu-section-title {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: rgba(255,255,255,0.4);
+        font-weight: 600;
+    }
+    
+    .menu-divider {
+        height: 1px;
+        background: rgba(255,255,255,0.1);
+        margin: 1rem 1.5rem;
+    }
+    
+    .admin-sidebar-menu li a {
+        display: flex;
+        align-items: center;
+        padding: 0.8rem 1.5rem;
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        gap: 1rem;
+        font-size: 0.95rem;
+        position: relative;
+    }
+    
+    .admin-sidebar-menu li a:hover {
+        background: rgba(255,255,255,0.1);
+        color: white;
+        padding-left: 2rem;
+    }
+    
+    .admin-sidebar-menu li a.active {
+        background: linear-gradient(90deg, #FF69B4, transparent);
+        color: white;
+        border-left: 4px solid #9B59B6;
+    }
+    
+    .admin-sidebar-menu li a i {
+        width: 20px;
+        font-size: 1.1rem;
+        text-align: center;
+    }
+    
+    .menu-badge {
+        background: #E74C3C;
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.2rem 0.5rem;
+        border-radius: 20px;
+        margin-left: auto;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    .admin-sidebar::-webkit-scrollbar {
+        width: 5px;
+    }
+    
+    .admin-sidebar::-webkit-scrollbar-track {
+        background: rgba(255,255,255,0.05);
+    }
+    
+    .admin-sidebar::-webkit-scrollbar-thumb {
+        background: rgba(255,255,255,0.2);
+        border-radius: 5px;
+    }
+    
+    .admin-sidebar::-webkit-scrollbar-thumb:hover {
+        background: rgba(255,255,255,0.3);
+    }
+</style>

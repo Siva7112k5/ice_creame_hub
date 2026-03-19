@@ -1,0 +1,757 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - IceHub Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<style>
+    /* Additional User Management Styles */
+    .user-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .user-stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: var(--admin-shadow);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border: 1px solid var(--admin-border);
+        transition: all 0.3s ease;
+    }
+    
+    .user-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(255,105,180,0.2);
+    }
+    
+    .user-stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .user-stat-icon.blue { background: #E3F2FD; color: #1976D2; }
+    .user-stat-icon.green { background: #E8F5E9; color: #388E3C; }
+    .user-stat-icon.orange { background: #FFF3E0; color: #F57C00; }
+    .user-stat-icon.purple { background: #F3E5F5; color: #8E24AA; }
+    
+    .user-stat-info h3 {
+        margin: 0;
+        font-size: 1.5rem;
+        color: var(--admin-dark);
+    }
+    
+    .user-stat-info p {
+        margin: 0.2rem 0 0;
+        color: #7f8c8d;
+        font-size: 0.85rem;
+    }
+    
+    .filter-section {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .filter-group {
+        min-width: 200px;
+    }
+    
+    .filter-group select {
+        width: 100%;
+        padding: 0.6rem 1rem;
+        border: 2px solid var(--admin-border);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        color: var(--admin-dark);
+        background: white;
+        cursor: pointer;
+    }
+    
+    .filter-group select:focus {
+        outline: none;
+        border-color: var(--admin-primary);
+    }
+    
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .user-info-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+    
+    .user-details {
+        line-height: 1.4;
+    }
+    
+    .user-name {
+        font-weight: 600;
+        color: var(--admin-dark);
+    }
+    
+    .user-email {
+        font-size: 0.85rem;
+        color: #7f8c8d;
+    }
+    
+    .role-badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 30px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .role-badge.admin {
+        background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+        color: white;
+    }
+    
+    .role-badge.user {
+        background: #E5E7EB;
+        color: var(--admin-dark);
+    }
+    
+    .action-group {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .user-action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: none;
+        background: var(--admin-light);
+        color: #7f8c8d;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .user-action-btn:hover {
+        background: var(--admin-primary);
+        color: white;
+        transform: scale(1.1);
+    }
+    
+    .user-action-btn.delete:hover {
+        background: var(--admin-danger);
+    }
+    
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 2rem;
+    }
+    
+    .page-item {
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--admin-border);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+    }
+    
+    .page-item:hover,
+    .page-item.active {
+        background: var(--admin-primary);
+        color: white;
+        border-color: var(--admin-primary);
+    }
+    
+    .page-item.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    /* Modal Styles */
+    .user-modal {
+        max-width: 500px;
+    }
+    
+    .user-modal .modal-body {
+        padding: 2rem;
+    }
+    
+    .user-detail-item {
+        display: flex;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--admin-border);
+    }
+    
+    .user-detail-label {
+        width: 120px;
+        font-weight: 600;
+        color: var(--admin-dark);
+    }
+    
+    .user-detail-value {
+        flex: 1;
+        color: #7f8c8d;
+    }
+    
+    .order-history {
+        max-height: 200px;
+        overflow-y: auto;
+        background: var(--admin-light);
+        padding: 1rem;
+        border-radius: 8px;
+    }
+    
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem;
+        border-bottom: 1px solid var(--admin-border);
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .order-id {
+        color: var(--admin-primary);
+        font-weight: 500;
+    }
+    
+    .order-amount {
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    {% include 'admin/sidebar.html' %}
+    
+    <main class="admin-main">
+        <div class="admin-top-bar">
+            <div class="admin-search">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search users by name, email, phone..." id="searchUsers">
+            </div>
+            <div class="admin-user">
+                <div class="admin-notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">{{ unread_bookings_count|default(0) }}</span>
+                </div>
+                <div class="admin-profile">
+                    <img src="https://via.placeholder.com/40" alt="Profile">
+                    <span>{{ current_user.username }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- User Statistics -->
+        <div class="user-stats">
+            <div class="user-stat-card">
+                <div class="user-stat-icon blue">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="user-stat-info">
+                    <h3>{{ users|length }}</h3>
+                    <p>Total Users</p>
+                </div>
+            </div>
+            
+            <div class="user-stat-card">
+                <div class="user-stat-icon green">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="user-stat-info">
+                    {% set active_users = users|selectattr('is_admin', 'equalto', false)|list|length %}
+                    <h3>{{ active_users }}</h3>
+                    <p>Active Customers</p>
+                </div>
+            </div>
+            
+            <div class="user-stat-card">
+                <div class="user-stat-icon orange">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <div class="user-stat-info">
+                    {% set admin_count = users|selectattr('is_admin', 'equalto', true)|list|length %}
+                    <h3>{{ admin_count }}</h3>
+                    <p>Administrators</p>
+                </div>
+            </div>
+            
+            <div class="user-stat-card">
+                <div class="user-stat-icon purple">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <div class="user-stat-info">
+                    {% set new_users = users|selectattr('created_at', 'defined')|list|length %}
+                    <h3>{{ new_users }}</h3>
+                    <p>This Month</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filters -->
+        <div class="filter-section">
+            <div class="filter-group">
+                <select id="roleFilter">
+                    <option value="all">All Roles</option>
+                    <option value="user">Customers</option>
+                    <option value="admin">Admins</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <select id="sortFilter">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="name">Name A-Z</option>
+                    <option value="orders">Most Orders</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <button class="admin-btn admin-btn-primary" onclick="applyFilters()">
+                    <i class="fas fa-filter"></i> Apply Filters
+                </button>
+            </div>
+            
+            <div class="filter-group" style="margin-left: auto;">
+                <button class="admin-btn admin-btn-success" onclick="showAddUserModal()">
+                    <i class="fas fa-plus"></i> Add New User
+                </button>
+            </div>
+        </div>
+        
+        <!-- Users Table -->
+        <div class="admin-table-container">
+            <div class="admin-table-header">
+                <h2>User Management</h2>
+                <span class="table-info">Showing {{ users|length }} users</span>
+            </div>
+            
+            <table class="admin-table" id="usersTable">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Contact</th>
+                        <th>Location</th>
+                        <th>Role</th>
+                        <th>Orders</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr data-role="{% if user.is_admin %}admin{% else %}user{% endif %}" data-orders="{{ user.orders|length }}" data-joined="{{ user.created_at }}">
+                        <td>
+                            <div class="user-info-cell">
+                                <div class="user-avatar">
+                                    {{ user.username[:1]|upper }}
+                                </div>
+                                <div class="user-details">
+                                    <div class="user-name">{{ user.username }}</div>
+                                    <div class="user-email">{{ user.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div><i class="fas fa-phone" style="color: var(--admin-primary); width: 20px;"></i> {{ user.phone or 'Not provided' }}</div>
+                        </td>
+                        <td>
+                            <div><i class="fas fa-map-marker-alt" style="color: var(--admin-primary); width: 20px;"></i> {{ user.address or 'Not provided'|truncate(30) }}</div>
+                        </td>
+                        <td>
+                            {% if user.is_admin %}
+                            <span class="role-badge admin">Admin</span>
+                            {% else %}
+                            <span class="role-badge user">Customer</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="order-count">{{ user.orders|length }}</span>
+                        </td>
+                        <td>
+                            <div><i class="far fa-calendar-alt" style="color: var(--admin-primary);"></i> {{ user.created_at.strftime('%d %b %Y') }}</div>
+                            <small style="color: #7f8c8d;">{{ user.created_at.strftime('%I:%M %p') }}</small>
+                        </td>
+                        <td>
+                            {% if user.is_admin %}
+                            <span class="status-badge status-active">Active</span>
+                            {% else %}
+                            <span class="status-badge status-active">Active</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-group">
+                                <button class="user-action-btn" onclick="viewUser('{{ user.id }}')" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="user-action-btn" onclick="editUser('{{ user.id }}')" title="Edit User">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                {% if not user.is_admin or current_user.id != user.id %}
+                                <button class="user-action-btn delete" onclick="deleteUser('{{ user.id }}', '{{ user.username }}')" title="Delete User">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        <div class="pagination">
+            <button class="page-item disabled"><i class="fas fa-chevron-left"></i></button>
+            <button class="page-item active">1</button>
+            <button class="page-item">2</button>
+            <button class="page-item">3</button>
+            <button class="page-item">4</button>
+            <button class="page-item">5</button>
+            <button class="page-item"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </main>
+</div>
+
+<!-- View User Modal -->
+<div class="modal" id="viewUserModal" style="display: none;">
+    <div class="modal-content user-modal">
+        <div class="modal-header">
+            <h2>User Details</h2>
+            <span class="close-modal">&times;</span>
+        </div>
+        <div class="modal-body" id="viewUserBody">
+            <!-- Dynamic content will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit User Modal -->
+<div class="modal" id="editUserModal" style="display: none;">
+    <div class="modal-content user-modal">
+        <div class="modal-header">
+            <h2 id="modalTitle">Add New User</h2>
+            <span class="close-modal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="userForm">
+                <div class="admin-form-group">
+                    <label for="username">Username *</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="admin-form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="admin-form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" pattern="[0-9]{10}">
+                </div>
+                
+                <div class="admin-form-group">
+                    <label for="address">Address</label>
+                    <textarea id="address" name="address" rows="2"></textarea>
+                </div>
+                
+                <div class="admin-form-group" id="passwordField">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" name="password" minlength="6">
+                </div>
+                
+                <div class="admin-form-group">
+                    <label>
+                        <input type="checkbox" id="isAdmin" name="is_admin"> Administrator Privileges
+                    </label>
+                </div>
+                
+                <div class="admin-form-actions">
+                    <button type="submit" class="admin-btn admin-btn-success">
+                        <i class="fas fa-save"></i> Save User
+                    </button>
+                    <button type="button" class="admin-btn admin-btn-primary" onclick="closeEditModal()">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal" id="deleteModal" style="display: none;">
+    <div class="modal-content" style="max-width: 400px; text-align: center;">
+        <div class="modal-header" style="background: var(--admin-danger);">
+            <h2>Confirm Delete</h2>
+            <span class="close-modal">&times;</span>
+        </div>
+        <div class="modal-body" style="padding: 2rem;">
+            <i class="fas fa-exclamation-triangle" style="font-size: 4rem; color: var(--admin-danger); margin-bottom: 1rem;"></i>
+            <p style="margin-bottom: 1.5rem;">Are you sure you want to delete user <strong id="deleteUserName"></strong>?</p>
+            <p style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 2rem;">This action cannot be undone. All user data will be permanently removed.</p>
+            <div class="admin-form-actions" style="justify-content: center;">
+                <button class="admin-btn admin-btn-danger" onclick="confirmDelete()">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+                <button class="admin-btn admin-btn-primary" onclick="closeDeleteModal()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentUserId = null;
+    let deleteUserId = null;
+    
+    // Search functionality
+    document.getElementById('searchUsers').addEventListener('keyup', function() {
+        const searchValue = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#usersTable tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchValue) ? '' : 'none';
+        });
+    });
+    
+    // Filter functionality
+    function applyFilters() {
+        const roleFilter = document.getElementById('roleFilter').value;
+        const sortFilter = document.getElementById('sortFilter').value;
+        const rows = Array.from(document.querySelectorAll('#usersTable tbody tr'));
+        
+        // Filter by role
+        rows.forEach(row => {
+            const role = row.dataset.role;
+            if (roleFilter === 'all' || role === roleFilter) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        // Sort rows
+        const visibleRows = rows.filter(row => row.style.display !== 'none');
+        
+        if (sortFilter === 'name') {
+            visibleRows.sort((a, b) => {
+                const nameA = a.querySelector('.user-name').textContent.toLowerCase();
+                const nameB = b.querySelector('.user-name').textContent.toLowerCase();
+                return nameA.localeCompare(nameB);
+            });
+        } else if (sortFilter === 'newest') {
+            visibleRows.sort((a, b) => {
+                const dateA = new Date(a.dataset.joined);
+                const dateB = new Date(b.dataset.joined);
+                return dateB - dateA;
+            });
+        } else if (sortFilter === 'oldest') {
+            visibleRows.sort((a, b) => {
+                const dateA = new Date(a.dataset.joined);
+                const dateB = new Date(b.dataset.joined);
+                return dateA - dateB;
+            });
+        } else if (sortFilter === 'orders') {
+            visibleRows.sort((a, b) => b.dataset.orders - a.dataset.orders);
+        }
+        
+        // Reorder rows in table
+        const tbody = document.querySelector('#usersTable tbody');
+        visibleRows.forEach(row => tbody.appendChild(row));
+    }
+    
+    // View user details
+    function viewUser(userId) {
+        {% for user in users %}
+        if (userId == {{ user.id }}) {
+            const modal = document.getElementById('viewUserModal');
+            const body = document.getElementById('viewUserBody');
+            
+            let ordersHTML = '';
+            {% for order in user.orders %}
+            ordersHTML += `
+                <div class="order-item">
+                    <span class="order-id">{{ order.order_number }}</span>
+                    <span class="order-amount">₹{{ order.total }}</span>
+                </div>
+            `;
+            {% endfor %}
+            
+            body.innerHTML = `
+                <div class="user-detail-item">
+                    <span class="user-detail-label">Username:</span>
+                    <span class="user-detail-value">{{ user.username }}</span>
+                </div>
+                <div class="user-detail-item">
+                    <span class="user-detail-label">Email:</span>
+                    <span class="user-detail-value">{{ user.email }}</span>
+                </div>
+                <div class="user-detail-item">
+                    <span class="user-detail-label">Phone:</span>
+                    <span class="user-detail-value">{{ user.phone or 'Not provided' }}</span>
+                </div>
+                <div class="user-detail-item">
+                    <span class="user-detail-label">Address:</span>
+                    <span class="user-detail-value">{{ user.address or 'Not provided' }}</span>
+                </div>
+                <div class="user-detail-item">
+                    <span class="user-detail-label">Role:</span>
+                    <span class="user-detail-value">{% if user.is_admin %}Administrator{% else %}Customer{% endif %}</span>
+                </div>
+                <div class="user-detail-item">
+                    <span class="user-detail-label">Joined:</span>
+                    <span class="user-detail-value">{{ user.created_at.strftime('%d %B %Y at %I:%M %p') }}</span>
+                </div>
+                <div class="user-detail-item">
+                    <span class="user-detail-label">Total Orders:</span>
+                    <span class="user-detail-value">{{ user.orders|length }}</span>
+                </div>
+                {% if user.orders|length > 0 %}
+                <div class="user-detail-item">
+                    <span class="user-detail-label">Order History:</span>
+                    <div class="order-history">
+                        ${ordersHTML}
+                    </div>
+                </div>
+                {% endif %}
+            `;
+            
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+        {% endfor %}
+    }
+    
+    // Edit user
+    function editUser(userId) {
+        {% for user in users %}
+        if (userId == {{ user.id }}) {
+            document.getElementById('modalTitle').textContent = 'Edit User';
+            document.getElementById('username').value = '{{ user.username }}';
+            document.getElementById('email').value = '{{ user.email }}';
+            document.getElementById('phone').value = '{{ user.phone or '' }}';
+            document.getElementById('address').value = '{{ user.address or '' }}';
+            document.getElementById('isAdmin').checked = {{ 'true' if user.is_admin else 'false' }};
+            document.getElementById('password').required = false;
+            document.getElementById('passwordField').style.display = 'none';
+            
+            currentUserId = userId;
+            document.getElementById('editUserModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+        {% endfor %}
+    }
+    
+    // Show add user modal
+    function showAddUserModal() {
+        document.getElementById('modalTitle').textContent = 'Add New User';
+        document.getElementById('userForm').reset();
+        document.getElementById('password').required = true;
+        document.getElementById('passwordField').style.display = 'block';
+        currentUserId = null;
+        document.getElementById('editUserModal').style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    // Close edit modal
+    function closeEditModal() {
+        document.getElementById('editUserModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    // Delete user
+    function deleteUser(userId, username) {
+        deleteUserId = userId;
+        document.getElementById('deleteUserName').textContent = username;
+        document.getElementById('deleteModal').style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    // Confirm delete
+    function confirmDelete() {
+        if (deleteUserId) {
+            // Here you would make an API call to delete the user
+            // For now, we'll just show a message
+            alert('Delete functionality would be implemented here. User ID: ' + deleteUserId);
+            closeDeleteModal();
+        }
+    }
+    
+    // Close delete modal
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+        deleteUserId = null;
+    }
+    
+    // Handle form submission
+    document.getElementById('userForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Here you would make an API call to save/update the user
+        // For now, we'll just show a message
+        if (currentUserId) {
+            alert('Update user functionality would be implemented here. User ID: ' + currentUserId);
+        } else {
+            alert('Add user functionality would be implemented here.');
+        }
+        
+        closeEditModal();
+    });
+    
+    // Close modals when clicking X
+    document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', function() {
+            this.closest('.modal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        });
+    });
+    
+    // Close modals when clicking outside
+    window.addEventListener('click', function(e) {
+        if (e.target.classList.contains('modal')) {
+            e.target.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    });
+    
+    // Initialize filters
+    document.addEventListener('DOMContentLoaded', function() {
+        applyFilters();
+    });
+</script>
+{% endblock %}

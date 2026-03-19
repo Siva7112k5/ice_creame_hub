@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Login - IceHub{% endblock %}
+
+{% block content %}
+<section class="login-section" style="padding: 140px 0 80px; min-height: 80vh; background: linear-gradient(135deg, #ffd1e8 0%, #ffe6b0 100%); display: flex; align-items: center;">
+    <div class="container">
+        <div class="login-box" style="max-width: 450px; margin: 0 auto; background: white; border-radius: 30px; padding: 3rem; box-shadow: 0 20px 40px rgba(255,105,180,0.2); animation: fadeIn 1s ease;">
+            <div class="login-header" style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="font-size: 2.5rem; color: var(--ice-pink); margin-bottom: 0.5rem;">Welcome Back! 🍦</h2>
+                <p style="color: var(--text-light);">Login to continue to IceHub</p>
+            </div>
+            
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="username" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; color: var(--text-dark); font-weight: 500;">
+                        <i class="fas fa-user" style="color: var(--ice-pink);"></i> Username
+                    </label>
+                    <input type="text" id="username" name="username" required
+                           style="width: 100%; padding: 1rem; border: 2px solid #E5E7EB; border-radius: 15px; font-size: 1rem; transition: var(--transition);"
+                           placeholder="Enter your username">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="password" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; color: var(--text-dark); font-weight: 500;">
+                        <i class="fas fa-lock" style="color: var(--ice-pink);"></i> Password
+                    </label>
+                    <input type="password" id="password" name="password" required
+                           style="width: 100%; padding: 1rem; border: 2px solid #E5E7EB; border-radius: 15px; font-size: 1rem; transition: var(--transition);"
+                           placeholder="Enter your password">
+                </div>
+                
+                <div class="form-options" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <label class="remember" style="color: var(--text-light); cursor: pointer; display: flex; align-items: center; gap: 0.3rem;">
+                        <input type="checkbox" name="remember"> Remember me
+                    </label>
+                    <a href="#" class="forgot-password" style="color: var(--ice-pink); text-decoration: none; font-weight: 500;">Forgot Password?</a>
+                </div>
+                
+                <button type="submit" class="login-submit-btn" style="width: 100%; padding: 1.2rem; background: linear-gradient(135deg, var(--ice-pink), var(--ice-purple)); color: white; border: none; border-radius: 50px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: var(--transition); margin: 1.5rem 0;">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            
+            <div class="register-prompt" style="text-align: center; padding-top: 1.5rem; border-top: 1px solid #E5E7EB;">
+                <p style="color: var(--text-light);">New to IceHub? <a href="{{ url_for('register') }}" style="color: var(--ice-pink); text-decoration: none; font-weight: 600;">Create an account</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .login-box input:focus {
+        outline: none;
+        border-color: var(--ice-pink) !important;
+        box-shadow: 0 0 0 3px rgba(255,105,180,0.1);
+    }
+</style>
+{% endblock %}

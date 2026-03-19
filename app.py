@@ -632,6 +632,26 @@ def create_sample_icecreams():
         db.session.commit()
         print('✅ Sample ice creams created successfully')
 
+# ==================== CONTEXT PROCESSOR ====================
+
+@app.context_processor
+def inject_counts():
+    """Make common counts available to all admin templates"""
+    counts = {
+        'unread_bookings_count': 0,
+        'total_revenue': 0
+    }
+    
+    if current_user.is_authenticated and current_user.is_admin:
+        try:
+            # Calculate total revenue from delivered orders
+            delivered_orders = Order.query.filter_by(status='delivered').all()
+            counts['total_revenue'] = sum(order.total for order in delivered_orders)
+        except:
+            pass
+    
+    return counts
+
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()

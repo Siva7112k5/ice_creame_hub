@@ -1,0 +1,427 @@
+{% extends "base.html" %}
+
+{% block title %}Our Menu - IceHub{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>Our Ice Cream Menu</h1>
+        <p>Choose from our wide variety of delicious flavors</p>
+    </div>
+</section>
+
+<section class="filter-section">
+    <div class="container">
+        <div class="filter-container">
+            <div class="filter-group">
+                <select id="categoryFilter" onchange="applyFilters()">
+                    <option value="all">All Categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <select id="flavorFilter" onchange="applyFilters()">
+                    <option value="all">All Flavors</option>
+                    {% for flavor in flavors %}
+                    <option value="{{ flavor }}" {% if flavor == selected_flavor %}selected{% endif %}>{{ flavor }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <select id="dietaryFilter" onchange="applyFilters()">
+                    <option value="all">All Dietary</option>
+                    <option value="vegetarian" {% if selected_dietary == 'vegetarian' %}selected{% endif %}>Vegetarian</option>
+                    <option value="vegan" {% if selected_dietary == 'vegan' %}selected{% endif %}>Vegan</option>
+                    <option value="sugar-free" {% if selected_dietary == 'sugar-free' %}selected{% endif %}>Sugar-Free</option>
+                </select>
+            </div>
+            
+            <button class="btn btn-small" onclick="resetFilters()">Reset</button>
+        </div>
+    </div>
+</section>
+
+<section class="featured-products">
+    <div class="container">
+        <div class="product-grid">
+            {% if products %}
+                {% for product in products %}
+                <div class="product-card" data-id="{{ product.id }}">
+                    <!-- Discount Badge -->
+                    {% if product.discount > 0 %}
+                    <div class="discount-badge">{{ product.discount }}% OFF</div>
+                    {% endif %}
+                    
+                    <!-- Dietary Badges -->
+                    <div class="product-badge">
+                        {% if product.is_vegan %}
+                        <span class="badge vegan">Vegan</span>
+                        {% elif product.is_vegetarian %}
+                        <span class="badge vegetarian">Vegetarian</span>
+                        {% endif %}
+                        {% if product.is_sugar_free %}
+                        <span class="badge sugar-free">Sugar Free</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="product-image">
+                        <img src="{{ url_for('static', filename='img/products/' + product.image) if product.image else 'https://via.placeholder.com/300x300?text=🍦' }}" 
+                             alt="{{ product.name }}"
+                             onerror="this.src='https://via.placeholder.com/300x300?text=🍦'">
+                    </div>
+                    
+                    <div class="product-info">
+                        <h3>{{ product.name }}</h3>
+                        <p class="product-flavor">{{ product.flavor|upper }}</p>
+                        <p class="product-description">{{ product.description[:100] }}...</p>
+                        
+                        <!-- Size Selector -->
+                        <select class="size-selector" id="size-{{ product.id }}" onchange="updatePrice({{ product.id }})">
+                            {% for size in product.sizes %}
+                            <option value="{{ size.size }}" data-price="{{ size.price }}" data-scoops="{{ size.scoop_count }}">
+                                {{ size.size }} - ₹{{ size.price }} ({{ size.scoop_count }} scoops)
+                            </option>
+                            {% endfor %}
+                        </select>
+                        
+                        <!-- Price and Add to Cart -->
+                        <div class="product-footer">
+                            <div class="price-container">
+                                <span class="price" id="price-{{ product.id }}">₹{% if product.sizes %}{{ product.sizes[0].price }}{% endif %}</span>
+                                <span class="price-small" id="scoops-{{ product.id }}">{{ product.sizes[0].scoop_count if product.sizes else 0 }} scoops</span>
+                            </div>
+                            <button class="add-to-cart-btn" onclick="addToCart({{ product.id }})">
+                                <i class="fas fa-cart-plus"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-products">
+                    <i class="fas fa-ice-cream"></i>
+                    <h3>No products found</h3>
+                    <p>Try adjusting your filters</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<script>
+// ==================== FILTER FUNCTIONS ====================
+function applyFilters() {
+    const category = document.getElementById('categoryFilter').value;
+    const flavor = document.getElementById('flavorFilter').value;
+    const dietary = document.getElementById('dietaryFilter').value;
+    
+    let url = "{{ url_for('menu') }}?";
+    if (category !== 'all') url += `category=${encodeURIComponent(category)}&`;
+    if (flavor !== 'all') url += `flavor=${encodeURIComponent(flavor)}&`;
+    if (dietary !== 'all') url += `dietary=${encodeURIComponent(dietary)}`;
+    
+    // Remove trailing & if present
+    if (url.endsWith('&')) {
+        url = url.slice(0, -1);
+    }
+    
+    window.location.href = url;
+}
+
+function resetFilters() {
+    window.location.href = "{{ url_for('menu') }}";
+}
+
+// ==================== CART FUNCTIONS ====================
+// Update price when size changes
+function updatePrice(productId) {
+    const sizeSelect = document.getElementById(`size-${productId}`);
+    const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
+    const price = selectedOption.dataset.price;
+    const scoops = selectedOption.dataset.scoops;
+    
+    document.getElementById(`price-${productId}`).textContent = `₹${price}`;
+    document.getElementById(`scoops-${productId}`).textContent = `${scoops} scoops`;
+}
+
+// Add to cart function
+function addToCart(productId) {
+    console.log('Adding to cart, product ID:', productId);
+    
+    // Check if user is logged in (using data attribute from body)
+    {% if current_user.is_authenticated %}
+    const isLoggedIn = true;
+    {% else %}
+    const isLoggedIn = false;
+    {% endif %}
+    
+    if (!isLoggedIn) {
+        showNotification('Please login to add items to cart', 'error');
+        setTimeout(() => {
+            window.location.href = "{{ url_for('login') }}";
+        }, 2000);
+        return;
+    }
+    
+    // Get product details
+    const sizeSelect = document.getElementById(`size-${productId}`);
+    if (!sizeSelect) {
+        console.error('Size selector not found');
+        return;
+    }
+    
+    const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
+    const size = selectedOption.value;
+    const price = parseInt(selectedOption.dataset.price);
+    const scoops = selectedOption.dataset.scoops;
+    
+    // Get product card and details
+    const productCard = sizeSelect.closest('.product-card');
+    if (!productCard) {
+        console.error('Product card not found');
+        return;
+    }
+    
+    const productName = productCard.querySelector('h3').textContent;
+    const productImage = productCard.querySelector('img').src;
+    
+    console.log('Product details:', {
+        id: productId,
+        name: productName,
+        size: size,
+        price: price,
+        scoops: scoops
+    });
+    
+    // Get cart from localStorage
+    let cart = [];
+    try {
+        const savedCart = localStorage.getItem('cart');
+        cart = savedCart ? JSON.parse(savedCart) : [];
+        if (!Array.isArray(cart)) cart = [];
+    } catch (e) {
+        console.error('Error loading cart:', e);
+        cart = [];
+    }
+    
+    // Check if item already exists
+    const existingItemIndex = cart.findIndex(item => 
+        item.id === productId && item.size === size
+    );
+    
+    if (existingItemIndex >= 0) {
+        // Update existing item
+        cart[existingItemIndex].quantity += 1;
+        console.log('Updated existing item, new quantity:', cart[existingItemIndex].quantity);
+    } else {
+        // Add new item
+        cart.push({
+            id: productId,
+            name: productName,
+            size: size,
+            price: price,
+            scoops: scoops,
+            image: productImage,
+            quantity: 1
+        });
+        console.log('Added new item to cart');
+    }
+    
+    // Save to localStorage
+    try {
+        localStorage.setItem('cart', JSON.stringify(cart));
+        console.log('Cart saved:', cart);
+    } catch (e) {
+        console.error('Error saving cart:', e);
+        showNotification('Error adding to cart', 'error');
+        return;
+    }
+    
+    // Update cart count in navbar
+    updateCartCount();
+    
+    // Show success notification
+    showNotification('Added to cart! ❄️');
+    
+    // Button animation
+    const btn = event.target;
+    btn.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+        btn.style.transform = '';
+    }, 200);
+}
+
+// Update cart count in navbar
+function updateCartCount() {
+    try {
+        const cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 0), 0);
+        const cartCount = document.querySelector('.cart-count');
+        if (cartCount) {
+            cartCount.textContent = totalItems;
+        }
+        console.log('Cart count updated:', totalItems);
+    } catch (e) {
+        console.error('Error updating cart count:', e);
+    }
+}
+
+// Show notification
+function showNotification(message, type = 'success') {
+    // Remove any existing notifications
+    const existingNotifications = document.querySelectorAll('.notification');
+    existingNotifications.forEach(n => n.remove());
+    
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+    
+    // Style the notification
+    notification.style.cssText = `
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        background: ${type === 'success' ? 'linear-gradient(135deg, #3498DB, #00D2FF)' : '#E74C3C'};
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        box-shadow: 0 10px 30px rgba(52,152,219,0.3);
+        animation: slideInRight 0.3s ease;
+        z-index: 10000;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.style.animation = 'slideOutRight 0.3s ease';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 300);
+        }
+    }, 3000);
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Menu page loaded');
+    updateCartCount();
+    
+    // Set up price displays for all products
+    document.querySelectorAll('[id^="size-"]').forEach(select => {
+        const productId = select.id.replace('size-', '');
+        updatePrice(productId);
+    });
+});
+
+// Add slideOut animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+
+<style>
+    .no-products {
+        grid-column: 1/-1;
+        text-align: center;
+        padding: 4rem;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+    }
+    
+    .no-products i {
+        font-size: 4rem;
+        color: var(--primary-blue);
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+    
+    .no-products h3 {
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+    
+    .no-products p {
+        color: var(--text-light);
+    }
+    
+    /* Product card styles */
+    .discount-badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background: var(--accent-red);
+        color: white;
+        padding: 0.3rem 1rem;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        z-index: 2;
+        box-shadow: 0 2px 10px rgba(231, 76, 60, 0.3);
+    }
+    
+    .product-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        z-index: 2;
+        display: flex;
+        gap: 0.5rem;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+    
+    .badge {
+        padding: 0.3rem 1rem;
+        border-radius: 30px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .badge.vegan, .badge.vegetarian {
+        background: var(--accent-teal);
+        color: white;
+    }
+    
+    .badge.sugar-free {
+        background: var(--primary-blue);
+        color: white;
+    }
+</style>
+{% endblock %}

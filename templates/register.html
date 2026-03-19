@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Register - IceHub{% endblock %}
+
+{% block content %}
+<section class="register-section" style="padding: 140px 0 80px; min-height: 80vh; background: linear-gradient(135deg, #ffd1e8 0%, #ffe6b0 100%); display: flex; align-items: center;">
+    <div class="container">
+        <div class="register-box" style="max-width: 500px; margin: 0 auto; background: white; border-radius: 30px; padding: 3rem; box-shadow: 0 20px 40px rgba(255,105,180,0.2); animation: fadeIn 1s ease;">
+            <div class="register-header" style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="font-size: 2.5rem; color: var(--ice-pink); margin-bottom: 0.5rem;">Join IceHub! 🍨</h2>
+                <p style="color: var(--text-light);">Create your account and start ordering</p>
+            </div>
+            
+            <form method="POST" action="{{ url_for('register') }}">
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <label for="username" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; color: var(--text-dark); font-weight: 500;">
+                        <i class="fas fa-user" style="color: var(--ice-pink);"></i> Username *
+                    </label>
+                    <input type="text" id="username" name="username" required placeholder="Choose a username"
+                           style="width: 100%; padding: 1rem; border: 2px solid #E5E7EB; border-radius: 15px; font-size: 1rem;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <label for="email" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; color: var(--text-dark); font-weight: 500;">
+                        <i class="fas fa-envelope" style="color: var(--ice-pink);"></i> Email *
+                    </label>
+                    <input type="email" id="email" name="email" required placeholder="your@email.com"
+                           style="width: 100%; padding: 1rem; border: 2px solid #E5E7EB; border-radius: 15px; font-size: 1rem;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <label for="phone" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; color: var(--text-dark); font-weight: 500;">
+                        <i class="fas fa-phone" style="color: var(--ice-pink);"></i> Phone Number *
+                    </label>
+                    <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" required placeholder="10-digit mobile number"
+                           style="width: 100%; padding: 1rem; border: 2px solid #E5E7EB; border-radius: 15px; font-size: 1rem;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <label for="password" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; color: var(--text-dark); font-weight: 500;">
+                        <i class="fas fa-lock" style="color: var(--ice-pink);"></i> Password *
+                    </label>
+                    <input type="password" id="password" name="password" required minlength="6" placeholder="Minimum 6 characters"
+                           style="width: 100%; padding: 1rem; border: 2px solid #E5E7EB; border-radius: 15px; font-size: 1rem;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <label for="confirm_password" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; color: var(--text-dark); font-weight: 500;">
+                        <i class="fas fa-lock" style="color: var(--ice-pink);"></i> Confirm Password *
+                    </label>
+                    <input type="password" id="confirm_password" name="confirm_password" required minlength="6"
+                           style="width: 100%; padding: 1rem; border: 2px solid #E5E7EB; border-radius: 15px; font-size: 1rem;">
+                </div>
+                
+                <div class="form-options" style="margin-bottom: 1.5rem;">
+                    <label class="terms" style="color: var(--text-light); cursor: pointer; display: flex; align-items: center; gap: 0.3rem;">
+                        <input type="checkbox" required> I agree to the <a href="#" style="color: var(--ice-pink); text-decoration: none;">Terms & Conditions</a>
+                    </label>
+                </div>
+                
+                <button type="submit" class="register-submit-btn" style="width: 100%; padding: 1.2rem; background: linear-gradient(135deg, var(--ice-pink), var(--ice-purple)); color: white; border: none; border-radius: 50px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: var(--transition); margin: 1.5rem 0;">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+            </form>
+            
+            <div class="login-prompt" style="text-align: center; padding-top: 1.5rem; border-top: 1px solid #E5E7EB;">
+                <p style="color: var(--text-light);">Already have an account? <a href="{{ url_for('login') }}" style="color: var(--ice-pink); text-decoration: none; font-weight: 600;">Login here</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const password = document.getElementById('password').value;
+        const confirm = document.getElementById('confirm_password').value;
+        
+        if (password !== confirm) {
+            e.preventDefault();
+            alert('Passwords do not match!');
+        }
+    });
+</script>
+
+<style>
+    .register-box input:focus {
+        outline: none;
+        border-color: var(--ice-pink) !important;
+        box-shadow: 0 0 0 3px rgba(255,105,180,0.1);
+    }
+</style>
+{% endblock %}

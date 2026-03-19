@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - IceHub{% endblock %}
+
+{% block content %}
+<section class="orders-section" style="padding: 140px 0 80px; background: var(--ice-cream); min-height: 80vh;">
+    <div class="container">
+        <h1 class="section-title">My Ice Cream Orders</h1>
+        
+        <div class="orders-filter" style="display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+            <button class="filter-btn active" data-filter="all" style="padding: 0.6rem 1.5rem; border: 2px solid var(--ice-pink); background: white; border-radius: 50px; cursor: pointer; transition: var(--transition);">All Orders</button>
+            <button class="filter-btn" data-filter="pending" style="padding: 0.6rem 1.5rem; border: 2px solid #E5E7EB; background: white; border-radius: 50px; cursor: pointer;">Pending</button>
+            <button class="filter-btn" data-filter="preparing" style="padding: 0.6rem 1.5rem; border: 2px solid #E5E7EB; background: white; border-radius: 50px; cursor: pointer;">Preparing</button>
+            <button class="filter-btn" data-filter="out-for-delivery" style="padding: 0.6rem 1.5rem; border: 2px solid #E5E7EB; background: white; border-radius: 50px; cursor: pointer;">Out for Delivery</button>
+            <button class="filter-btn" data-filter="delivered" style="padding: 0.6rem 1.5rem; border: 2px solid #E5E7EB; background: white; border-radius: 50px; cursor: pointer;">Delivered</button>
+        </div>
+        
+        <div class="orders-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem;">
+            {% if orders %}
+                {% for order in orders %}
+                <div class="order-card" data-status="{{ order.status }}" style="background: white; border-radius: 20px; padding: 1.5rem; box-shadow: var(--shadow); transition: var(--transition); cursor: pointer; border: 1px solid rgba(255,105,180,0.1);">
+                    <div class="order-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #E5E7EB;">
+                        <span class="order-id" style="font-weight: 600; color: var(--ice-pink);">#{{ order.order_number }}</span>
+                        <span class="order-status status-{{ order.status }}" style="padding: 0.3rem 1rem; border-radius: 30px; font-size: 0.8rem; font-weight: 600; 
+                            {% if order.status == 'pending' %}background: #FFF3E0; color: #E65100;
+                            {% elif order.status == 'preparing' %}background: #E3F2FD; color: #1565C0;
+                            {% elif order.status == 'out-for-delivery' %}background: #E8F5E9; color: #2E7D32;
+                            {% elif order.status == 'delivered' %}background: #E8F5E9; color: #2E7D32;
+                            {% else %}background: #FFEBEE; color: #C62828;{% endif %}">
+                            {{ order.status|upper }}
+                        </span>
+                    </div>
+                    <div class="order-date" style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 1rem;">
+                        <i class="fas fa-calendar" style="color: var(--ice-pink); margin-right: 0.3rem;"></i>
+                        {{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                    </div>
+                    <div class="order-items-preview" style="margin: 1rem 0; max-height: 100px; overflow-y: auto;">
+                        {% for item in order.items[:3] %}
+                        <div style="display: flex; justify-content: space-between; padding: 0.3rem 0;">
+                            <span>{{ item.product_name }} x{{ item.quantity }} ({{ item.size }})</span>
+                            <span style="color: var(--ice-pink);">₹{{ item.price * item.quantity }}</span>
+                        </div>
+                        {% endfor %}
+                        {% if order.items|length > 3 %}
+                        <div style="color: var(--ice-pink); font-size: 0.9rem;">+{{ order.items|length - 3 }} more items</div>
+                        {% endif %}
+                    </div>
+                    <div class="order-total" style="display: flex; justify-content: space-between; margin-top: 1rem; padding-top: 0.5rem; border-top: 1px solid #E5E7EB; font-weight: 600;">
+                        <span>Total:</span>
+                        <span style="color: var(--ice-pink);">₹{{ order.total }}</span>
+                    </div>
+                    <button class="view-details-btn" onclick="viewOrderDetails('{{ order.order_number }}')" style="width: 100%; padding: 0.8rem; background: linear-gradient(135deg, var(--ice-pink), var(--ice-purple)); color: white; border: none; border-radius: 10px; margin-top: 1rem; cursor: pointer;">
+                        View Details
+                    </button>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="no-orders" style="grid-column: 1/-1; text-align: center; padding: 4rem; background: white; border-radius: 20px;">
+                <i class="fas fa-ice-cream" style="font-size: 4rem; color: var(--ice-pink); opacity: 0.5; margin-bottom: 1rem;"></i>
+                <h3 style="color: var(--text-dark); margin-bottom: 0.5rem;">No orders yet</h3>
+                <p style="color: var(--text-light); margin-bottom: 2rem;">Looks like you haven't ordered any ice cream yet.</p>
+                <a href="{{ url_for('menu') }}" class="btn btn-primary">Order Now</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Order Details Modal -->
+<div class="modal" id="orderDetailsModal" style="display: none;">
+    <div class="modal-content" style="max-width: 600px;">
+        <div class="modal-header">
+            <h2>Order Details</h2>
+            <span class="close-modal">&times;</span>
+        </div>
+        <div class="modal-body" id="orderDetailsBody"></div>
+    </div>
+</div>
+
+<script>
+    function viewOrderDetails(orderNumber) {
+        {% if orders %}
+        const orders = [
+            {% for order in orders %}
+            {
+                order_number: "{{ order.order_number }}",
+                full_name: "{{ order.full_name }}",
+                phone: "{{ order.phone }}",
+                address: "{{ order.address }}",
+                payment_method: "{{ order.payment_method }}",
+                subtotal: {{ order.subtotal }},
+                delivery_fee: {{ order.delivery_fee }},
+                total: {{ order.total }},
+                status: "{{ order.status }}",
+                created_at: "{{ order.created_at }}",
+                special_instructions: "{{ order.special_instructions or '' }}",
+                items: [
+                    {% for item in order.items %}
+                    {
+                        product_name: "{{ item.product_name }}",
+                        size: "{{ item.size or '' }}",
+                        price: {{ item.price }},
+                        quantity: {{ item.quantity }}
+                    }{% if not loop.last %},{% endif %}
+                    {% endfor %}
+                ]
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+        
+        const order = orders.find(o => o.order_number === orderNumber);
+        if (!order) return;
+        
+        const modal = document.getElementById('orderDetailsModal');
+        const modalBody = document.getElementById('orderDetailsBody');
+        
+        const date = new Date(order.created_at).toLocaleDateString('en-IN', {
+            day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        
+        let itemsHTML = '';
+        order.items.forEach(item => {
+            itemsHTML += `
+                <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #E5E7EB;">
+                    <span>${item.product_name} x${item.quantity} ${item.size ? '(' + item.size + ')' : ''}</span>
+                    <span style="color: var(--ice-pink); font-weight: 600;">₹${item.price * item.quantity}</span>
+                </div>
+            `;
+        });
+        
+        modalBody.innerHTML = `
+            <div style="padding: 1rem;">
+                <p><strong>Order Number:</strong> ${order.order_number}</p>
+                <p><strong>Date:</strong> ${date}</p>
+                <p><strong>Name:</strong> ${order.full_name}</p>
+                <p><strong>Phone:</strong> ${order.phone}</p>
+                <p><strong>Address:</strong> ${order.address}</p>
+                <p><strong>Payment Method:</strong> ${order.payment_method}</p>
+                <p><strong>Status:</strong> <span class="order-status status-${order.status}">${order.status.toUpperCase()}</span></p>
+                ${order.special_instructions ? `<p><strong>Special Instructions:</strong> ${order.special_instructions}</p>` : ''}
+                
+                <h4 style="margin: 1rem 0;">Items:</h4>
+                <div style="max-height: 200px; overflow-y: auto; background: #F9FAFB; padding: 1rem; border-radius: 10px;">
+                    ${itemsHTML}
+                </div>
+                
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #E5E7EB;">
+                    <p><strong>Subtotal:</strong> ₹${order.subtotal}</p>
+                    <p><strong>Delivery Fee:</strong> ₹${order.delivery_fee}</p>
+                    <p style="font-size: 1.2rem; color: var(--ice-pink);"><strong>Total:</strong> ₹${order.total}</p>
+                </div>
+            </div>
+        `;
+        
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+        {% endif %}
+    }
+    
+    // Filter functionality
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.style.background = 'white';
+                b.style.borderColor = '#E5E7EB';
+            });
+            this.style.background = 'linear-gradient(135deg, var(--ice-pink), var(--ice-purple))';
+            this.style.color = 'white';
+            this.style.borderColor = 'transparent';
+            
+            const filter = this.dataset.filter;
+            const cards = document.querySelectorAll('.order-card');
+            
+            cards.forEach(card => {
+                if (filter === 'all' || card.dataset.status === filter) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

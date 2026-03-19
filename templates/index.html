@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}IceHub - Premium Ice Cream Paradise{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1>Welcome to IceHub</h1>
+            <p>Discover the creamiest, most delicious ice creams made with love and the finest ingredients. Over 50 flavors to explore!</p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('menu') }}" class="btn btn-primary">Explore Flavors 🍦</a>
+                <a href="#featured" class="btn btn-secondary">Today's Specials</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="categories">
+    <div class="container">
+        <h2 class="section-title">Shop by Category</h2>
+        <div class="category-grid">
+            <div class="category-card" onclick="window.location.href='{{ url_for('menu') }}?category=Classic'">
+                <div class="category-icon">🍦</div>
+                <h3>Classic Flavors</h3>
+                <p>Timeless favorites loved by all</p>
+            </div>
+            <div class="category-card" onclick="window.location.href='{{ url_for('menu') }}?category=Premium'">
+                <div class="category-icon">🌟</div>
+                <h3>Premium Range</h3>
+                <p>Luxurious and indulgent</p>
+            </div>
+            <div class="category-card" onclick="window.location.href='{{ url_for('menu') }}?category=Sugar-Free'">
+                <div class="category-icon">🌱</div>
+                <h3>Sugar-Free</h3>
+                <p>Guilt-free deliciousness</p>
+            </div>
+            <div class="category-card" onclick="window.location.href='{{ url_for('menu') }}?category=Vegan'">
+                <div class="category-icon">🥥</div>
+                <h3>Vegan Options</h3>
+                <p>100% plant-based goodness</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="featured" class="featured-products">
+    <div class="container">
+        <h2 class="section-title">Featured Flavors</h2>
+        <div class="product-grid">
+            {% if products %}
+                {% for product in products %}
+                <div class="product-card" data-id="{{ product.id }}">
+                    <div class="product-badge">
+                        {% if product.is_vegan %}
+                        <span class="badge vegan">Vegan</span>
+                        {% elif product.is_vegetarian %}
+                        <span class="badge vegetarian">Vegetarian</span>
+                        {% endif %}
+                        {% if product.is_sugar_free %}
+                        <span class="badge sugar-free">Sugar Free</span>
+                        {% endif %}
+                        {% if product.discount > 0 %}
+                        <span class="badge discount">{{ product.discount }}% OFF</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-image">
+                        <img src="{{ url_for('static', filename='img/products/' + product.image) if product.image else 'https://via.placeholder.com/300x300?text=🍦' }}" 
+                             alt="{{ product.name }}"
+                             onerror="this.src='https://via.placeholder.com/300x300?text=🍦'">
+                    </div>
+                    <div class="product-info">
+                        <h3>{{ product.name }}</h3>
+                        <p class="product-flavor">{{ product.flavor }}</p>
+                        <p class="product-description">{{ product.description[:100] }}...</p>
+                        <select class="size-selector" id="size-{{ product.id }}">
+                            {% for size in product.sizes %}
+                            <option value="{{ size.size }}" data-price="{{ size.price }}">
+                                {{ size.size }} - ₹{{ size.price }} ({{ size.scoop_count }} scoops)
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="product-footer">
+                            <span class="price">₹{% if product.sizes %}{{ product.sizes[0].price }}{% endif %}</span>
+                            <button class="add-to-cart-btn" onclick="addToCart({{ product.id }})">
+                                <i class="fas fa-cart-plus"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align: center; grid-column: 1/-1; padding: 3rem;">No products available. Check back soon!</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="container">
+        <h2 class="section-title">Why Choose IceHub?</h2>
+        <div class="features-grid">
+            <div class="feature">
+                <i class="fas fa-ice-cream"></i>
+                <h3>Premium Ingredients</h3>
+                <p>Only the finest dairy and natural flavors</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-leaf"></i>
+                <h3>Natural & Healthy</h3>
+                <p>No artificial colors or preservatives</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-truck"></i>
+                <h3>Free Delivery</h3>
+                <p>On orders above ₹500</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-snowflake"></i>
+                <h3>Cold Chain</h3>
+                <p>Maintained throughout delivery</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function addToCart(productId) {
+        {% if not current_user.is_authenticated %}
+            showNotification('Please login to add items to cart', 'error');
+            setTimeout(() => {
+                window.location.href = "{{ url_for('login') }}";
+            }, 2000);
+            return;
+        {% endif %}
+        
+        const sizeSelect = document.getElementById(`size-${productId}`);
+        const selectedOption = sizeSelect.options[sizeSelect.selectedIndex];
+        const size = selectedOption.value;
+        const price = parseInt(selectedOption.dataset.price);
+        
+        // Get product details from the card
+        const productCard = sizeSelect.closest('.product-card');
+        const productName = productCard.querySelector('h3').textContent;
+        const productImage = productCard.querySelector('img').src;
+        
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        
+        const existingItem = cart.find(item => 
+            item.id === productId && item.size === size
+        );
+        
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cart.push({
+                id: productId,
+                name: productName,
+                size: size,
+                price: price,
+                image: productImage,
+                quantity: 1
+            });
+        }
+        
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartCount();
+        showNotification('Added to cart! 🍦');
+    }
+    
+    function updateCartCount() {
+        const cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        document.querySelector('.cart-count').textContent = totalItems;
+    }
+    
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - IceHub{% endblock %}
+
+{% block content %}
+<section class="product-detail-section" style="padding: 140px 0 60px; background: var(--ice-cream);">
+    <div class="container">
+        <div class="breadcrumb" style="margin-bottom: 2rem; color: var(--text-light); font-size: 0.9rem;">
+            <a href="{{ url_for('index') }}" style="color: var(--ice-pink); text-decoration: none;">Home</a> &gt;
+            <a href="{{ url_for('menu') }}" style="color: var(--ice-pink); text-decoration: none;">Menu</a> &gt;
+            <a href="{{ url_for('menu') }}?category={{ product.category }}" style="color: var(--ice-pink); text-decoration: none;">{{ product.category }}</a> &gt;
+            <span>{{ product.name }}</span>
+        </div>
+        
+        <div class="product-detail" style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; background: white; border-radius: 30px; padding: 3rem; box-shadow: var(--shadow); margin-bottom: 3rem;">
+            <div class="product-gallery">
+                <div class="main-image" style="height: 400px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ffe6f0, #fff2e6); border-radius: 20px; padding: 2rem;">
+                    <img src="{{ url_for('static', filename='img/products/' + product.image) if product.image else 'https://via.placeholder.com/400x400?text=🍦' }}" 
+                         alt="{{ product.name }}" style="max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));">
+                </div>
+            </div>
+            
+            <div class="product-info">
+                <div class="product-badges" style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                    {% if product.is_vegan %}
+                    <span class="badge vegan" style="background: #2ECC71; color: white; padding: 0.3rem 1rem; border-radius: 30px; font-size: 0.8rem;">Vegan</span>
+                    {% endif %}
+                    {% if product.is_sugar_free %}
+                    <span class="badge sugar-free" style="background: #3498DB; color: white; padding: 0.3rem 1rem; border-radius: 30px; font-size: 0.8rem;">Sugar Free</span>
+                    {% endif %}
+                    {% if product.discount > 0 %}
+                    <span class="badge discount" style="background: #E74C3C; color: white; padding: 0.3rem 1rem; border-radius: 30px; font-size: 0.8rem;">{{ product.discount }}% OFF</span>
+                    {% endif %}
+                </div>
+                
+                <h1 style="font-size: 2.5rem; color: var(--text-dark); margin-bottom: 0.3rem;">{{ product.name }}</h1>
+                <p class="product-flavor" style="color: var(--ice-pink); font-size: 1.1rem; margin-bottom: 1rem;">{{ product.flavor }}</p>
+                
+                <div class="product-description" style="margin: 2rem 0;">
+                    <h3 style="color: var(--text-dark); margin-bottom: 0.5rem;">Description</h3>
+                    <p style="color: var(--text-light); line-height: 1.8;">{{ product.description }}</p>
+                </div>
+                
+                <div class="product-ingredients" style="margin: 2rem 0; background: #F9FAFB; padding: 1.5rem; border-radius: 15px;">
+                    <h3 style="color: var(--text-dark); margin-bottom: 0.5rem;">Ingredients</h3>
+                    <p style="color: var(--text-light);">{{ product.ingredients }}</p>
+                    
+                    {% if product.nutritional_info %}
+                    <div class="nutritional-info" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #E5E7EB;">
+                        <h4 style="color: var(--text-dark); margin-bottom: 0.3rem;">Nutritional Info</h4>
+                        <p style="color: var(--text-light);">{{ product.nutritional_info }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="product-variants" style="margin: 2rem 0;">
+                    <h3 style="color: var(--text-dark); margin-bottom: 1rem;">Choose Size</h3>
+                    <div class="size-options" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        {% for size in product.sizes %}
+                        <div class="size-option" onclick="selectSize('{{ size.size }}', {{ size.price }})" 
+                             style="padding: 1rem; border: 2px solid #E5E7EB; border-radius: 15px; cursor: pointer; transition: var(--transition); min-width: 150px; text-align: center;">
+                            <strong style="display: block; color: var(--text-dark);">{{ size.size }}</strong>
+                            <span style="color: var(--ice-pink); font-weight: 600;">₹{{ size.price }}</span>
+                            <small style="display: block; color: var(--text-light);">{{ size.scoop_count }} scoops</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="product-price" style="margin: 2rem 0; display: flex; align-items: center; gap: 2rem;">
+                    <span class="current-price" id="selectedPrice" style="font-size: 2.5rem; font-weight: 700; color: var(--ice-pink);">₹{{ product.sizes[0].price if product.sizes else 0 }}</span>
+                    {% if product.discount > 0 %}
+                    <span class="original-price" style="font-size: 1.3rem; color: var(--text-light); text-decoration: line-through;">₹{{ (product.sizes[0].price * 100 / (100 - product.discount)) | int }}</span>
+                    <span class="discount-badge" style="background: #E74C3C; color: white; padding: 0.3rem 1rem; border-radius: 30px;">{{ product.discount }}% OFF</span>
+                    {% endif %}
+                </div>
+                
+                <div class="product-actions" style="display: flex; gap: 1rem;">
+                    <button class="btn btn-primary" id="addToCartBtn" style="flex: 2; padding: 1.2rem; font-size: 1.1rem;">
+                        <i class="fas fa-cart-plus"></i> Add to Cart
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.location.href='{{ url_for('menu') }}'" style="flex: 1;">
+                        Back to Menu
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        {% if related %}
+        <div class="related-products">
+            <h2 class="section-title" style="margin-bottom: 2rem;">You Might Also Like</h2>
+            <div class="product-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+                {% for related_product in related %}
+                <div class="product-card" onclick="window.location.href='{{ url_for('product_detail', product_id=related_product.id) }}'" style="cursor: pointer;">
+                    <div class="product-image" style="height: 200px;">
+                        <img src="{{ url_for('static', filename='img/products/' + related_product.image) if related_product.image else 'https://via.placeholder.com/200x200?text=🍦' }}" alt="{{ related_product.name }}">
+                    </div>
+                    <div class="product-info" style="padding: 1rem;">
+                        <h3 style="font-size: 1.1rem; margin-bottom: 0.3rem;">{{ related_product.name }}</h3>
+                        <p class="product-flavor" style="color: var(--ice-pink); font-size: 0.9rem;">{{ related_product.flavor }}</p>
+                        <div class="price" style="color: var(--ice-pink); font-weight: 600;">₹{{ related_product.sizes[0].price if related_product.sizes else 0 }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+    let selectedSize = "{{ product.sizes[0].size if product.sizes else '' }}";
+    let selectedPrice = {{ product.sizes[0].price if product.sizes else 0 }};
+    
+    function selectSize(size, price) {
+        selectedSize = size;
+        selectedPrice = price;
+        document.getElementById('selectedPrice').textContent = `₹${price}`;
+        
+        // Highlight selected option
+        document.querySelectorAll('.size-option').forEach(opt => {
+            opt.style.borderColor = '#E5E7EB';
+            opt.style.background = 'white';
+        });
+        event.currentTarget.style.borderColor = 'var(--ice-pink)';
+        event.currentTarget.style.background = '#FFF0F7';
+    }
+    
+    document.getElementById('addToCartBtn').addEventListener('click', function() {
+        {% if not current_user.is_authenticated %}
+            showNotification('Please login to add items to cart', 'error');
+            setTimeout(() => {
+                window.location.href = "{{ url_for('login') }}";
+            }, 2000);
+            return;
+        {% endif %}
+        
+        const product = {
+            id: {{ product.id }},
+            name: "{{ product.name }}",
+            size: selectedSize,
+            price: selectedPrice,
+            image: "{{ url_for('static', filename='img/products/' + product.image) if product.image else '' }}",
+            quantity: 1
+        };
+        
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        
+        const existingItem = cart.find(item => 
+            item.id === product.id && item.size === product.size
+        );
+        
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cart.push(product);
+        }
+        
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartCount();
+        showNotification('Added to cart! 🍦');
+    });
+    
+    function updateCartCount() {
+        const cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        document.querySelector('.cart-count').textContent = totalItems;
+    }
+    
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+</script>
+{% endblock %}

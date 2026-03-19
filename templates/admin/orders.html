@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Orders - IceHub Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    {% include 'admin/sidebar.html' %}
+    
+    <main class="admin-main">
+        <div class="admin-top-bar">
+            <div class="admin-search">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search orders..." id="searchOrders">
+            </div>
+            <div class="admin-user">
+                <div class="admin-notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">{{ unread_bookings_count|default(0) }}</span>
+                </div>
+                <div class="admin-profile">
+                    <img src="https://via.placeholder.com/40" alt="Profile">
+                    <span>{{ current_user.username }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="admin-table-container">
+            <div class="admin-table-header">
+                <h2>Orders Management</h2>
+                <select id="statusFilter" style="width: 200px; padding: 0.5rem; border: 1px solid #E5E7EB; border-radius: 5px;">
+                    <option value="all">All Orders</option>
+                    <option value="pending">Pending</option>
+                    <option value="preparing">Preparing</option>
+                    <option value="out-for-delivery">Out for Delivery</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+            
+            <table class="admin-table" id="ordersTable">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr data-status="{{ order.status }}">
+                        <td>{{ order.order_number }}</td>
+                        <td>{{ order.full_name }}<br><small>{{ order.phone }}</small></td>
+                        <td>
+                            {% for item in order.items[:2] %}
+                            {{ item.product_name }} x{{ item.quantity }}<br>
+                            {% endfor %}
+                            {% if order.items|length > 2 %}
+                            <small>+{{ order.items|length - 2 }} more</small>
+                            {% endif %}
+                        </td>
+                        <td>₹{{ order.total }}</td>
+                        <td>
+                            <select class="status-select" data-order-id="{{ order.id }}" onchange="updateOrderStatus(this)">
+                                <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="preparing" {% if order.status == 'preparing' %}selected{% endif %}>Preparing</option>
+                                <option value="out-for-delivery" {% if order.status == 'out-for-delivery' %}selected{% endif %}>Out for Delivery</option>
+                                <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                                <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                        </td>
+                        <td>{{ order.payment_method }}</td>
+                        <td>{{ order.created_at.strftime('%d-%m-%Y') }}</td>
+                        <td>
+                            <i class="fas fa-eye action-icon" onclick="viewOrder('{{ order.order_number }}')" title="View"></i>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.getElementById('searchOrders').addEventListener('keyup', function() {
+        const searchValue = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#ordersTable tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchValue) ? '' : 'none';
+        });
+    });
+    
+    document.getElementById('statusFilter').addEventListener('change', function() {
+        const filterValue = this.value;
+        const rows = document.querySelectorAll('#ordersTable tbody tr');
+        
+        rows.forEach(row => {
+            if (filterValue === 'all' || row.dataset.status === filterValue) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+    
+    function updateOrderStatus(select) {
+        const orderId = select.dataset.orderId;
+        const status = select.value;
+        
+        fetch(`/admin/orders/update-status/${orderId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: status })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                select.closest('tr').dataset.status = status;
+                showNotification('Order status updated successfully!');
+            }
+        });
+    }
+    
+    function viewOrder(orderNumber) {
+        alert('View details for order: ' + orderNumber);
+    }
+    
+    function showNotification(message) {
+        const notification = document.createElement('div');
+        notification.className = 'notification success';
+        notification.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+</script>
+{% endblock %}

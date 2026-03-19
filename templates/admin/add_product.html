@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Add Ice Cream - IceHub Admin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    {% include 'admin/sidebar.html' %}
+    
+    <main class="admin-main">
+        <div class="admin-top-bar">
+            <h2>Add New Ice Cream Flavor</h2>
+            <a href="{{ url_for('admin_products') }}" class="admin-btn admin-btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Products
+            </a>
+        </div>
+        
+        <form class="admin-form" method="POST" enctype="multipart/form-data">
+            <div class="admin-form-group">
+                <label for="name">Ice Cream Name *</label>
+                <input type="text" id="name" name="name" required placeholder="e.g., Belgian Chocolate Dream">
+            </div>
+            
+            <div class="admin-form-row">
+                <div class="admin-form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" name="category" required>
+                        <option value="">Select Category</option>
+                        <option value="Classic">Classic</option>
+                        <option value="Premium">Premium</option>
+                        <option value="Sugar-Free">Sugar-Free</option>
+                        <option value="Vegan">Vegan</option>
+                    </select>
+                </div>
+                
+                <div class="admin-form-group">
+                    <label for="flavor">Flavor *</label>
+                    <input type="text" id="flavor" name="flavor" required placeholder="e.g., Chocolate">
+                </div>
+            </div>
+            
+            <div class="admin-form-group">
+                <label for="description">Description *</label>
+                <textarea id="description" name="description" rows="3" required placeholder="Describe this delicious ice cream..."></textarea>
+            </div>
+            
+            <div class="admin-form-group">
+                <label for="ingredients">Ingredients</label>
+                <textarea id="ingredients" name="ingredients" rows="3" placeholder="List ingredients..."></textarea>
+            </div>
+            
+            <div class="admin-form-group">
+                <label for="nutritional_info">Nutritional Information</label>
+                <input type="text" id="nutritional_info" name="nutritional_info" placeholder="e.g., Calories: 210 per 100ml">
+            </div>
+            
+            <div class="admin-form-row">
+                <div class="admin-form-group">
+                    <label>
+                        <input type="checkbox" name="is_vegetarian" checked> Vegetarian
+                    </label>
+                </div>
+                <div class="admin-form-group">
+                    <label>
+                        <input type="checkbox" name="is_vegan"> Vegan
+                    </label>
+                </div>
+                <div class="admin-form-group">
+                    <label>
+                        <input type="checkbox" name="is_sugar_free"> Sugar-Free
+                    </label>
+                </div>
+                <div class="admin-form-group">
+                    <label>
+                        <input type="checkbox" name="featured"> Featured
+                    </label>
+                </div>
+            </div>
+            
+            <div class="admin-form-group">
+                <label for="discount">Discount (%)</label>
+                <input type="number" id="discount" name="discount" min="0" max="100" value="0">
+            </div>
+            
+            <div class="admin-form-group">
+                <label>Product Image</label>
+                <div class="image-upload-container" onclick="document.getElementById('imageInput').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Click to upload ice cream image</p>
+                </div>
+                <input type="file" id="imageInput" name="image" accept="image/*" style="display: none;" onchange="previewImage(this)">
+                <div class="image-preview" id="imagePreview">
+                    <img src="" alt="Preview">
+                </div>
+            </div>
+            
+            <div class="admin-form-group">
+                <label>Sizes & Prices *</label>
+                <div id="sizesContainer">
+                    <div class="size-row">
+                        <input type="text" name="size[]" placeholder="Size (e.g., Small 100ml)" required>
+                        <input type="number" name="price[]" placeholder="Price (₹)" required>
+                        <input type="number" name="scoops[]" placeholder="Scoops" required>
+                        <i class="fas fa-times remove-size" onclick="this.parentElement.remove()"></i>
+                    </div>
+                </div>
+                <button type="button" class="add-size-btn" onclick="addSize()">
+                    <i class="fas fa-plus"></i> Add Size
+                </button>
+            </div>
+            
+            <div class="admin-form-actions">
+                <button type="submit" class="admin-btn admin-btn-success">
+                    <i class="fas fa-save"></i> Save Ice Cream
+                </button>
+                <a href="{{ url_for('admin_products') }}" class="admin-btn admin-btn-primary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </main>
+</div>
+
+<script>
+    function addSize() {
+        const container = document.getElementById('sizesContainer');
+        const newRow = document.createElement('div');
+        newRow.className = 'size-row';
+        newRow.innerHTML = `
+            <input type="text" name="size[]" placeholder="Size (e.g., Small 100ml)" required>
+            <input type="number" name="price[]" placeholder="Price (₹)" required>
+            <input type="number" name="scoops[]" placeholder="Scoops" required>
+            <i class="fas fa-times remove-size" onclick="this.parentElement.remove()"></i>
+        `;
+        container.appendChild(newRow);
+    }
+    
+    function previewImage(input) {
+        const preview = document.getElementById('imagePreview');
+        const previewImg = preview.querySelector('img');
+        
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+
+<style>
+    .size-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr auto;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        align-items: center;
+    }
+    
+    .remove-size {
+        color: #E74C3C;
+        cursor: pointer;
+        font-size: 1.2rem;
+    }
+    
+    .add-size-btn {
+        background: none;
+        border: 2px dashed #FF69B4;
+        padding: 1rem;
+        width: 100%;
+        border-radius: 5px;
+        cursor: pointer;
+        color: #FF69B4;
+        transition: all 0.3s ease;
+    }
+    
+    .add-size-btn:hover {
+        background: #fff0f7;
+        border-style: solid;
+    }
+</style>
+{% endblock %}

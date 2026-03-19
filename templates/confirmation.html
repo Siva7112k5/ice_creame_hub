@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed - IceHub{% endblock %}
+
+{% block content %}
+<section class="confirmation-section" style="padding: 140px 0 80px; background: linear-gradient(135deg, #ffd1e8 0%, #ffe6b0 100%); min-height: 80vh; display: flex; align-items: center;">
+    <div class="container">
+        <div class="confirmation-box" style="background: white; border-radius: 40px; padding: 3rem; max-width: 600px; margin: 0 auto; box-shadow: 0 20px 40px rgba(255,105,180,0.2); text-align: center; animation: fadeInUp 0.5s ease;">
+            <div class="success-icon" style="font-size: 5rem; color: #27AE60; margin-bottom: 1rem; animation: scaleIn 0.5s ease;">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            
+            <h1 style="font-size: 2.5rem; color: var(--ice-pink); margin-bottom: 0.5rem;">Order Confirmed! 🍦</h1>
+            <p class="confirmation-message" style="color: var(--text-light); margin-bottom: 2rem; font-size: 1.1rem;">Thank you for your order. Your ice cream will be delivered soon!</p>
+            
+            <div class="order-details-card" id="orderDetails" style="background: #F9FAFB; border-radius: 20px; padding: 2rem; margin: 2rem 0; text-align: left;">
+                <h3 style="color: var(--ice-pink); margin-bottom: 1.5rem; padding-bottom: 0.5rem; border-bottom: 2px solid rgba(255,105,180,0.2);">Order Details</h3>
+                
+                <div class="detail-row" style="display: flex; justify-content: space-between; margin: 0.8rem 0;">
+                    <span style="color: var(--text-light);">Order Number:</span>
+                    <span class="order-id" id="orderNumber" style="color: var(--ice-pink); font-weight: 600;">ICE12345678</span>
+                </div>
+                <div class="detail-row" style="display: flex; justify-content: space-between; margin: 0.8rem 0;">
+                    <span style="color: var(--text-light);">Name:</span>
+                    <span id="confirmName" style="color: var(--text-dark);">-</span>
+                </div>
+                <div class="detail-row" style="display: flex; justify-content: space-between; margin: 0.8rem 0;">
+                    <span style="color: var(--text-light);">Phone:</span>
+                    <span id="confirmPhone" style="color: var(--text-dark);">-</span>
+                </div>
+                <div class="detail-row" style="display: flex; justify-content: space-between; margin: 0.8rem 0;">
+                    <span style="color: var(--text-light);">Address:</span>
+                    <span id="confirmAddress" style="color: var(--text-dark);">-</span>
+                </div>
+                <div class="detail-row" style="display: flex; justify-content: space-between; margin: 0.8rem 0;">
+                    <span style="color: var(--text-light);">Payment Method:</span>
+                    <span id="confirmPayment" style="color: var(--text-dark);">-</span>
+                </div>
+                <div class="detail-row total-row" style="display: flex; justify-content: space-between; margin: 1.5rem 0 0; padding-top: 1rem; border-top: 2px solid rgba(255,105,180,0.2); font-weight: 700;">
+                    <span style="color: var(--text-dark);">Total Amount:</span>
+                    <span id="confirmTotal" style="color: var(--ice-pink); font-size: 1.3rem;">₹0</span>
+                </div>
+            </div>
+            
+            <div class="ordered-items" style="margin: 2rem 0; text-align: left;">
+                <h3 style="color: var(--ice-pink); margin-bottom: 1rem;">Items Ordered</h3>
+                <div class="items-list" id="itemsList" style="max-height: 200px; overflow-y: auto; background: #F9FAFB; border-radius: 15px; padding: 1rem;"></div>
+            </div>
+            
+            <div class="confirmation-actions" style="display: flex; gap: 1rem; justify-content: center; margin: 2rem 0 1rem;">
+                <a href="{{ url_for('menu') }}" class="btn btn-primary" style="flex: 1;">Order More</a>
+                <a href="{{ url_for('orders') }}" class="btn btn-secondary" style="flex: 1;">View Orders</a>
+            </div>
+            
+            <p class="delivery-note" style="color: var(--text-light); font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                <i class="fas fa-snowflake" style="color: var(--ice-pink);"></i>
+                Estimated delivery: 45-60 minutes (We keep it frozen!)
+            </p>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const lastOrder = JSON.parse(localStorage.getItem('lastOrder'));
+        
+        if (!lastOrder) {
+            window.location.href = "{{ url_for('index') }}";
+            return;
+        }
+        
+        document.getElementById('orderNumber').textContent = lastOrder.orderNumber || 'ICE' + Date.now();
+        document.getElementById('confirmName').textContent = lastOrder.fullName || '';
+        document.getElementById('confirmPhone').textContent = lastOrder.phoneNumber || '';
+        document.getElementById('confirmAddress').textContent = lastOrder.address || '';
+        document.getElementById('confirmPayment').textContent = lastOrder.paymentMethod || '';
+        document.getElementById('confirmTotal').textContent = `₹${lastOrder.total || 0}`;
+        
+        const itemsList = document.getElementById('itemsList');
+        if (itemsList && lastOrder.items && lastOrder.items.length > 0) {
+            let itemsHTML = '';
+            lastOrder.items.forEach(item => {
+                itemsHTML += `
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #E5E7EB;">
+                        <span>${item.name || item.product_name} x${item.quantity} ${item.size ? '(' + item.size + ')' : ''}</span>
+                        <span style="color: var(--ice-pink); font-weight: 600;">₹${item.price * item.quantity}</span>
+                    </div>
+                `;
+            });
+            itemsList.innerHTML = itemsHTML;
+        }
+    });
+</script>
+
+<style>
+    @keyframes scaleIn {
+        from { transform: scale(0); }
+        to { transform: scale(1); }
+    }
+</style>
+{% endblock %}
